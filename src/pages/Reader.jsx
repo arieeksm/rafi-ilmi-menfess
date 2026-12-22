@@ -5,12 +5,13 @@ import { Link } from "../lib/router.jsx";
 import AuthorLine from "../components/AuthorLine.jsx";
 
 function DmBlock({ messages }) {
+  const isIgDm = messages.some((message) => message.name.startsWith("@"));
   return (
     <div className="relative my-2 flex flex-col gap-4 border border-dashed border-ink/45 bg-paper-cream/70 px-4 py-5">
       <span className="washi-tape absolute -top-2.5 left-6 h-4 w-16 -rotate-1" aria-hidden="true" />
       <div className="flex items-center justify-between font-mono text-xs text-ink-muted">
-        <span>IG DM</span>
-        <span>snippet</span>
+        <span>{isIgDm ? "IG DM" : "percakapan"}</span>
+        <span>{isIgDm ? "snippet" : "dialog"}</span>
       </div>
       {messages.map((message, index) =>
         message.side === "right" ? (
