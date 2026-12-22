@@ -1,0 +1,117 @@
+@import "tailwindcss";
+
+@theme {
+  --color-paper-warm: #f7f2eb;
+  --color-paper-beige: #eae2d6;
+  --color-paper-cream: #fdfbf7;
+  --color-tag-muted: #eeeeee;
+  --color-sage: #8b9a6e;
+  --color-ink: #2f342a;
+  --color-ink-muted: #575d50;
+  --font-serif: "Crimson Pro", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-mono: "Spline Sans Mono", ui-monospace, monospace;
+}
+
+body {
+  background-color: #f7f2eb;
+  background-image:
+    radial-gradient(rgba(47, 52, 42, 0.11) 1px, transparent 1px),
+    repeating-linear-gradient(
+      0deg,
+      rgba(47, 52, 42, 0.015) 0px,
+      rgba(47, 52, 42, 0.015) 1px,
+      transparent 1px,
+      transparent 4px
+    );
+  background-size: 20px 20px, 100% 4px;
+  color: #2f342a;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: #8b9a6e;
+  color: #2f342a;
+}
+
+.index-card-shadow {
+  box-shadow: 2px 2px 0 #2f342a;
+}
+
+.index-card-shadow-hover:hover {
+  box-shadow: 3px 3px 0 #2f342a;
+}
+
+.polaroid-shadow {
+  box-shadow: 2px 3px 0 rgba(47, 52, 42, 0.85);
+}
+
+.dm-shadow {
+  box-shadow: 1.5px 1.5px 0 rgba(47, 52, 42, 0.85);
+}
+
+.washi-tape {
+  background-color: rgba(139, 154, 110, 0.58);
+  border-left: 1px dashed rgba(47, 52, 42, 0.22);
+  border-right: 1px dashed rgba(47, 52, 42, 0.22);
+  pointer-events: none;
+}
+
+.folded-corner {
+  position: relative;
+}
+
+.folded-corner::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 14px;
+  height: 14px;
+  background: linear-gradient(225deg, #f7f2eb 48%, #2f342a 50%, #ded4c5 54%);
+  pointer-events: none;
+}
+
+.recap-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.28s ease;
+}
+
+.recap-panel > div {
+  overflow: hidden;
+}
+
+.recap-item[data-open="true"] .recap-panel {
+  grid-template-rows: 1fr;
+}
+
+.recap-item[data-open="true"] .recap-chevron {
+  transform: rotate(180deg);
+}
+
+.recap-chevron {
+  transition: transform 0.28s ease;
+}
+
+a,
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid #8b9a6e;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .recap-panel,
+  .recap-chevron {
+    transition: none;
+  }
+}
