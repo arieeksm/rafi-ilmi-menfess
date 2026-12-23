@@ -56,3 +56,11 @@ export function parseContent(content) {
   flushDm();
   return blocks;
 }
+
+export function readingMinutes(content) {
+  const words = String(content ?? "")
+    .replace(/\[\/?dm\]/gi, " ")
+    .split(/\s+/)
+    .filter(Boolean).length;
+  return Math.max(1, Math.round(words / 180));
+}

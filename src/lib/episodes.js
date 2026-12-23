@@ -5,7 +5,7 @@ export async function fetchEpisodes() {
   if (!isSupabaseConfigured) return { episodes: fallbackEpisodes, live: false };
   const { data, error } = await supabase
     .from("episodes")
-    .select("id, part_number, title, ig_url, preview_text, cover_url, status, view_count")
+    .select("id, part_number, title, ig_url, preview_text, cover_url, status, view_count, content")
     .order("part_number", { ascending: true });
   if (error || !data || data.length === 0) return { episodes: fallbackEpisodes, live: false };
   return { episodes: data, live: true };
@@ -41,6 +41,7 @@ export async function recordEpisodeView(partNumber) {
   const key = `usumfs-read-part-${partNumber}`;
   try {
     if (localStorage.getItem(key)) return null;
+    localStorage.setItem(key, "1");
   } catch {
     return null;
   }
@@ -48,8 +49,5 @@ export async function recordEpisodeView(partNumber) {
     p_part_number: partNumber,
   });
   if (error || data == null) return null;
-  try {
-    localStorage.setItem(key, "1");
-  } catch {}
   return data;
 }
