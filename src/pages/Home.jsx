@@ -129,6 +129,11 @@ function EpisodeCard({ episode }) {
           />
         )}
         {episode.preview_text && <p className="mt-1.5 text-[13.5px] leading-5 text-ink/85">{episode.preview_text}</p>}
+        {episode.view_count != null && (
+          <p className="mt-2 font-mono text-[11px] text-ink-muted">
+            dibaca {episode.view_count.toLocaleString("id-ID")} kali
+          </p>
+        )}
       </div>
     </Link>
   );

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { fetchEpisode } from "../lib/episodes.js";
+import { fetchEpisode, recordEpisodeView } from "../lib/episodes.js";
 import { parseContent } from "../lib/content.js";
 import { Link } from "../lib/router.jsx";
 import AuthorLine from "../components/AuthorLine.jsx";
@@ -65,6 +65,7 @@ function RecapSebelumnya({ previous }) {
 
 export default function Reader({ partNumber }) {
   const [state, setState] = useState(null);
+  const [viewCount, setViewCount] = useState(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -86,6 +87,18 @@ export default function Reader({ partNumber }) {
 
   useEffect(() => {
     if (episode) document.title = `Part ${episode.part_number} — ${episode.title} | @usumfs`;
+  }, [episode]);
+
+  useEffect(() => {
+    if (!episode || episode.status === "coming_soon") return;
+    setViewCount(episode.view_count ?? null);
+    let cancelled = false;
+    recordEpisodeView(episode.part_number).then((count) => {
+      if (!cancelled && count != null) setViewCount(count);
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [episode]);
 
   return (
@@ -130,6 +143,9 @@ export default function Reader({ partNumber }) {
             <h1 className="font-serif text-[28px] font-semibold leading-[34px] tracking-[-0.3px]">{episode.title}</h1>
             {episode.preview_text && (
               <p className="font-serif text-base italic leading-6 text-ink-muted">{episode.preview_text}</p>
+            )}
+            {viewCount != null && (
+              <p className="font-mono text-xs text-ink-muted">dibaca {viewCount.toLocaleString("id-ID")} kali</p>
             )}
             <div className="border-b border-dashed border-ink/30" aria-hidden="true" />
           </header>
