@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { fetchEpisodes } from "../lib/episodes.js";
+import { readingMinutes } from "../lib/content.js";
 import { artworkUrl } from "../lib/data.js";
 import { Link } from "../lib/router.jsx";
 import AuthorLine from "../components/AuthorLine.jsx";
@@ -129,11 +130,10 @@ function EpisodeCard({ episode }) {
           />
         )}
         {episode.preview_text && <p className="mt-1.5 text-[13.5px] leading-5 text-ink/85">{episode.preview_text}</p>}
-        {episode.view_count != null && (
-          <p className="mt-2 font-mono text-[11px] text-ink-muted">
-            dibaca {episode.view_count.toLocaleString("id-ID")} kali
-          </p>
-        )}
+        <p className="mt-2 font-mono text-[11px] text-ink-muted">
+          {episode.view_count != null && <>dibaca {episode.view_count.toLocaleString("id-ID")} kali · </>}±
+          {readingMinutes(episode.content)} menit baca
+        </p>
       </div>
     </Link>
   );
@@ -142,9 +142,14 @@ function EpisodeCard({ episode }) {
 export default function Home() {
   const [episodes, setEpisodes] = useState(null);
   const [live, setLive] = useState(true);
+  const [lastPart, setLastPart] = useState(null);
 
   useEffect(() => {
     document.title = "Dari Halte Linus ke Talenta — @usumfs";
+    try {
+      const saved = Number(localStorage.getItem("usumfs-last-part"));
+      if (saved > 0) setLastPart(saved);
+    } catch {}
     let cancelled = false;
     fetchEpisodes().then(({ episodes: data, live: isLive }) => {
       if (cancelled) return;
@@ -157,6 +162,7 @@ export default function Home() {
   }, []);
 
   const released = episodes?.filter((episode) => episode.status !== "coming_soon").length ?? 0;
+  const totalViews = episodes?.reduce((sum, episode) => sum + (episode.view_count ?? 0), 0) ?? 0;
 
   return (
     <main className="mx-auto flex w-full max-w-[480px] flex-col gap-8 px-5 py-8">
@@ -223,6 +229,16 @@ export default function Home() {
 
       <RecapAccordion episodes={episodes} />
 
+      {lastPart != null &&
+        episodes?.some((episode) => episode.part_number === lastPart && episode.status !== "coming_soon") && (
+          <Link
+            href={`/part/${lastPart}`}
+            className="index-card-shadow flex min-h-[48px] items-center justify-center border border-ink bg-sage/35 px-4 py-3 font-mono text-xs font-medium"
+          >
+            Lanjut baca Part {lastPart} →
+          </Link>
+        )}
+
       <section aria-labelledby="arsip-heading">
         <div className="flex items-center justify-between gap-3">
           <h2 id="arsip-heading" className="font-mono text-xs font-medium uppercase tracking-[.18em] text-ink-muted">
@@ -234,6 +250,11 @@ export default function Home() {
             </span>
           )}
         </div>
+        {totalViews > 0 && (
+          <p className="mt-2 font-mono text-[11px] text-ink-muted">
+            sudah dibaca {totalViews.toLocaleString("id-ID")} kali
+          </p>
+        )}
 
         {episodes === null ? (
           <div className="mt-4 space-y-3" aria-label="Memuat episode">
