@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { fetchEpisode, recordEpisodeView } from "../lib/episodes.js";
-import { parseContent } from "../lib/content.js";
+import { parseContent, readingMinutes } from "../lib/content.js";
 import { Link } from "../lib/router.jsx";
 import AuthorLine from "../components/AuthorLine.jsx";
 
@@ -66,6 +66,15 @@ function RecapSebelumnya({ previous }) {
 export default function Reader({ partNumber }) {
   const [state, setState] = useState(null);
   const [viewCount, setViewCount] = useState(null);
+  const [copied, setCopied] = useState(false);
+  const [fontStep, setFontStep] = useState(() => {
+    try {
+      return Math.min(2, Math.max(0, Number(localStorage.getItem("usumfs-font-step")) || 0));
+    } catch {
+      return 0;
+    }
+  });
+  const [progress, setProgress] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -92,6 +101,9 @@ export default function Reader({ partNumber }) {
   useEffect(() => {
     if (!episode || episode.status === "coming_soon") return;
     setViewCount(episode.view_count ?? null);
+    try {
+      localStorage.setItem("usumfs-last-part", String(episode.part_number));
+    } catch {}
     let cancelled = false;
     recordEpisodeView(episode.part_number).then((count) => {
       if (!cancelled && count != null) setViewCount(count);
@@ -101,17 +113,74 @@ export default function Reader({ partNumber }) {
     };
   }, [episode]);
 
+  useEffect(() => {
+    function onScroll() {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      setProgress(max > 0 ? Math.min(1, window.scrollY / max) : 0);
+    }
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [episode]);
+
+  async function sharePart() {
+    const url = `${window.location.origin}/part/${partNumber}`;
+    const text = `Dari Halte Linus ke Talenta — Part ${partNumber} (@usumfs)`;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: text, text, url });
+        return;
+      } catch {}
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {}
+  }
+
+  function changeFont(step) {
+    const nextStep = Math.min(2, Math.max(0, step));
+    setFontStep(nextStep);
+    try {
+      localStorage.setItem("usumfs-font-step", String(nextStep));
+    } catch {}
+  }
+
   return (
     <main className="mx-auto flex w-full max-w-[480px] flex-col gap-7 px-5 py-6">
+      <div className="fixed inset-x-0 top-0 z-10 h-1 bg-transparent" aria-hidden="true">
+        <div className="h-full bg-sage transition-[width] duration-100" style={{ width: `${progress * 100}%` }} />
+      </div>
       <nav className="flex items-center justify-between gap-3 border-b border-dashed border-ink/25 pb-3">
         <Link href="/" className="inline-flex min-h-[48px] items-center gap-2 font-mono text-xs font-medium">
           ←&nbsp;&nbsp;Daftar Part
         </Link>
-        {index >= 0 && (
-          <span className="font-mono text-xs text-ink-muted">
-            Part {index + 1} of {readable.length}
-          </span>
-        )}
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => changeFont(fontStep - 1)}
+            disabled={fontStep === 0}
+            aria-label="Perkecil huruf"
+            className="flex h-9 w-9 items-center justify-center border border-ink/40 font-mono text-xs disabled:opacity-40"
+          >
+            A-
+          </button>
+          <button
+            type="button"
+            onClick={() => changeFont(fontStep + 1)}
+            disabled={fontStep === 2}
+            aria-label="Perbesar huruf"
+            className="flex h-9 w-9 items-center justify-center border border-ink/40 font-mono text-sm disabled:opacity-40"
+          >
+            A+
+          </button>
+          {index >= 0 && (
+            <span className="font-mono text-xs text-ink-muted">
+              Part {index + 1} of {readable.length}
+            </span>
+          )}
+        </div>
       </nav>
 
       {state === null ? (
@@ -144,9 +213,10 @@ export default function Reader({ partNumber }) {
             {episode.preview_text && (
               <p className="font-serif text-base italic leading-6 text-ink-muted">{episode.preview_text}</p>
             )}
-            {viewCount != null && (
-              <p className="font-mono text-xs text-ink-muted">dibaca {viewCount.toLocaleString("id-ID")} kali</p>
-            )}
+            <p className="font-mono text-xs text-ink-muted">
+              {viewCount != null && <>dibaca {viewCount.toLocaleString("id-ID")} kali · </>}±
+              {readingMinutes(episode.content)} menit baca
+            </p>
             <div className="border-b border-dashed border-ink/30" aria-hidden="true" />
           </header>
 
@@ -178,7 +248,11 @@ export default function Reader({ partNumber }) {
                   );
                 }
                 return (
-                  <p key={blockIndex} className="text-[15.5px] leading-7 text-ink">
+                  <p
+                    key={blockIndex}
+                    className="text-ink"
+                    style={{ fontSize: [15.5, 17, 18.5][fontStep], lineHeight: 1.8 }}
+                  >
                     {block.text}
                   </p>
                 );
@@ -221,6 +295,13 @@ export default function Reader({ partNumber }) {
             </div>
 
             <div className="flex flex-col items-center gap-1 text-center">
+              <button
+                type="button"
+                onClick={sharePart}
+                className="inline-flex min-h-[48px] items-center border border-ink bg-paper-beige px-4 py-2 font-mono text-xs font-medium"
+              >
+                {copied ? "Link tersalin ✓" : "Bagikan part ini"}
+              </button>
               {episode.ig_url && (
                 <a
                   href={episode.ig_url}
