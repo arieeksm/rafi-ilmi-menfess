@@ -4,6 +4,7 @@ import { parseContent, readingMinutes } from "../lib/content.js";
 import { Link } from "../lib/router.jsx";
 import AuthorLine from "../components/AuthorLine.jsx";
 import Comments from "../components/Comments.jsx";
+import QuoteCard from "../components/QuoteCard.jsx";
 
 function DmBlock({ messages }) {
   const isIgDm = messages.some((message) => message.name.startsWith("@"));
@@ -336,6 +337,7 @@ export default function Reader({ partNumber }) {
                   {copied ? "Link tersalin ✓" : "Bagikan part ini"}
                 </button>
               </div>
+              <QuoteCard partNumber={episode.part_number} />
               {episode.ig_url && (
                 <a
                   href={episode.ig_url}
