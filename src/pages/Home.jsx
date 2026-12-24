@@ -133,6 +133,7 @@ function EpisodeCard({ episode }) {
         <p className="mt-2 font-mono text-[11px] text-ink-muted">
           {episode.view_count != null && <>dibaca {episode.view_count.toLocaleString("id-ID")} kali · </>}±
           {readingMinutes(episode.content)} menit baca
+          {episode.like_count > 0 && <> · ♥ {episode.like_count.toLocaleString("id-ID")}</>}
         </p>
       </div>
     </Link>

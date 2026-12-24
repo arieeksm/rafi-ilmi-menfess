@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { fetchEpisode, recordEpisodeView } from "../lib/episodes.js";
+import { fetchEpisode, hasLiked, recordEpisodeLike, recordEpisodeView } from "../lib/episodes.js";
 import { parseContent, readingMinutes } from "../lib/content.js";
 import { Link } from "../lib/router.jsx";
 import AuthorLine from "../components/AuthorLine.jsx";
@@ -67,6 +67,9 @@ function RecapSebelumnya({ previous }) {
 export default function Reader({ partNumber }) {
   const [state, setState] = useState(null);
   const [viewCount, setViewCount] = useState(null);
+  const [likeCount, setLikeCount] = useState(null);
+  const [liked, setLiked] = useState(false);
+  const [likeBusy, setLikeBusy] = useState(false);
   const [copied, setCopied] = useState(false);
   const [fontStep, setFontStep] = useState(() => {
     try {
@@ -102,6 +105,8 @@ export default function Reader({ partNumber }) {
   useEffect(() => {
     if (!episode || episode.status === "coming_soon") return;
     setViewCount(episode.view_count ?? null);
+    setLikeCount(episode.like_count ?? null);
+    setLiked(hasLiked(episode.part_number));
     try {
       localStorage.setItem("usumfs-last-part", String(episode.part_number));
     } catch {}
@@ -123,6 +128,19 @@ export default function Reader({ partNumber }) {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, [episode]);
+
+  async function likePart() {
+    if (liked || likeBusy || !episode) return;
+    setLikeBusy(true);
+    const count = await recordEpisodeLike(episode.part_number);
+    setLikeBusy(false);
+    if (count != null) {
+      setLikeCount(count);
+      setLiked(true);
+    } else if (hasLiked(episode.part_number)) {
+      setLiked(true);
+    }
+  }
 
   async function sharePart() {
     const url = `${window.location.origin}/part/${partNumber}`;
@@ -217,6 +235,7 @@ export default function Reader({ partNumber }) {
             <p className="font-mono text-xs text-ink-muted">
               {viewCount != null && <>dibaca {viewCount.toLocaleString("id-ID")} kali · </>}±
               {readingMinutes(episode.content)} menit baca
+              {likeCount != null && <> · ♥ disukai {likeCount.toLocaleString("id-ID")} kali</>}
             </p>
             <div className="border-b border-dashed border-ink/30" aria-hidden="true" />
           </header>
@@ -296,13 +315,27 @@ export default function Reader({ partNumber }) {
             </div>
 
             <div className="flex flex-col items-center gap-1 text-center">
-              <button
-                type="button"
-                onClick={sharePart}
-                className="inline-flex min-h-[48px] items-center border border-ink bg-paper-beige px-4 py-2 font-mono text-xs font-medium"
-              >
-                {copied ? "Link tersalin ✓" : "Bagikan part ini"}
-              </button>
+              <div className="flex flex-wrap items-center justify-center gap-3">
+                <button
+                  type="button"
+                  onClick={likePart}
+                  disabled={liked || likeBusy}
+                  aria-pressed={liked}
+                  className={`index-card-shadow inline-flex min-h-[48px] items-center gap-2 border border-ink px-4 py-2 font-mono text-xs font-medium ${
+                    liked ? "bg-sage/50" : "bg-paper-beige"
+                  } disabled:opacity-80`}
+                >
+                  {liked ? "♥ disukai" : "♡ sukai"}
+                  {likeCount != null && <> · {likeCount.toLocaleString("id-ID")}</>}
+                </button>
+                <button
+                  type="button"
+                  onClick={sharePart}
+                  className="index-card-shadow inline-flex min-h-[48px] items-center border border-ink bg-paper-beige px-4 py-2 font-mono text-xs font-medium"
+                >
+                  {copied ? "Link tersalin ✓" : "Bagikan part ini"}
+                </button>
+              </div>
               {episode.ig_url && (
                 <a
                   href={episode.ig_url}

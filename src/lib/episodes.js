@@ -5,7 +5,7 @@ export async function fetchEpisodes() {
   if (!isSupabaseConfigured) return { episodes: fallbackEpisodes, live: false };
   const { data, error } = await supabase
     .from("episodes")
-    .select("id, part_number, title, ig_url, preview_text, cover_url, status, view_count, content")
+    .select("id, part_number, title, ig_url, preview_text, cover_url, status, view_count, like_count, content")
     .order("part_number", { ascending: true });
   if (error || !data || data.length === 0) return { episodes: fallbackEpisodes, live: false };
   return { episodes: data, live: true };
@@ -46,6 +46,30 @@ export async function recordEpisodeView(partNumber) {
     return null;
   }
   const { data, error } = await supabase.rpc("increment_episode_view", {
+    p_part_number: partNumber,
+  });
+  if (error || data == null) return null;
+  return data;
+}
+
+export function hasLiked(partNumber) {
+  try {
+    return Boolean(localStorage.getItem(`usumfs-liked-part-${partNumber}`));
+  } catch {
+    return false;
+  }
+}
+
+export async function recordEpisodeLike(partNumber) {
+  if (!isSupabaseConfigured) return null;
+  const key = `usumfs-liked-part-${partNumber}`;
+  try {
+    if (localStorage.getItem(key)) return null;
+    localStorage.setItem(key, "1");
+  } catch {
+    return null;
+  }
+  const { data, error } = await supabase.rpc("increment_episode_like", {
     p_part_number: partNumber,
   });
   if (error || data == null) return null;
