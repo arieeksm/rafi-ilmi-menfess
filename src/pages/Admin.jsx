@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { isSupabaseConfigured, supabase } from '../lib/supabase.js'
 import { Link } from '../lib/router.jsx'
+import CommentModeration from '../components/CommentModeration.jsx'
 
 const emptyForm = {
   part_number: '',
@@ -277,6 +278,8 @@ export default function Admin() {
               )}
             </div>
           </section>
+
+          <CommentModeration />
         </>
       )}
     </main>

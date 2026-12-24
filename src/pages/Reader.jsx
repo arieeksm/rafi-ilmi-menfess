@@ -3,6 +3,7 @@ import { fetchEpisode, recordEpisodeView } from "../lib/episodes.js";
 import { parseContent, readingMinutes } from "../lib/content.js";
 import { Link } from "../lib/router.jsx";
 import AuthorLine from "../components/AuthorLine.jsx";
+import Comments from "../components/Comments.jsx";
 
 function DmBlock({ messages }) {
   const isIgDm = messages.some((message) => message.name.startsWith("@"));
@@ -316,6 +317,8 @@ export default function Reader({ partNumber }) {
               <AuthorLine />
             </div>
           </footer>
+
+          <Comments partNumber={episode.part_number} />
         </>
       )}
     </main>
