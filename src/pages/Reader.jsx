@@ -257,6 +257,23 @@ export default function Reader({ partNumber }) {
             ) : (
               parseContent(episode.content).map((block, blockIndex) => {
                 if (block.type === "dm") return <DmBlock key={blockIndex} messages={block.messages} />;
+                if (block.type === "image") {
+                  return (
+                    <figure key={blockIndex} className="flex flex-col gap-2">
+                      <img
+                        src={block.src}
+                        alt={block.alt}
+                        loading="lazy"
+                        className="polaroid-shadow w-full border border-ink object-cover"
+                      />
+                      {block.alt && (
+                        <figcaption className="text-center font-mono text-[11px] text-ink-muted">
+                          {block.alt}
+                        </figcaption>
+                      )}
+                    </figure>
+                  );
+                }
                 if (block.type === "divider") {
                   return (
                     <p
