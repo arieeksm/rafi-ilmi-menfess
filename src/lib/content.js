@@ -40,6 +40,12 @@ export function parseContent(content) {
       }
       continue;
     }
+    const imgMatch = line.match(/^\[img:([^\]|]+)(?:\|([^\]]*))?\]$/i);
+    if (imgMatch) {
+      flushParagraph();
+      blocks.push({ type: "image", src: imgMatch[1].trim(), alt: (imgMatch[2] ?? "").trim() });
+      continue;
+    }
     if (line === "---") {
       flushParagraph();
       blocks.push({ type: "divider" });
