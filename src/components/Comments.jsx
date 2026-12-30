@@ -71,40 +71,60 @@ export default function Comments({ partNumber }) {
   }
 
   return (
-    <section aria-labelledby="komentar-heading" className="flex flex-col gap-4 border-t border-dashed border-ink/30 pt-5">
+    <section
+      aria-labelledby="komentar-heading"
+      className="flex flex-col gap-4 border-t border-dashed border-ink/30 pt-5"
+    >
       <div>
         <h2 id="komentar-heading" className="font-serif text-xl font-semibold">
           Komentar{comments?.length ? ` (${comments.length})` : ""}
         </h2>
-        <p className="mt-1 font-mono text-xs text-ink-muted">tanpa akun · nama & email boleh kosong · tampil setelah disetujui penulis</p>
+        <p className="mt-1 font-mono text-xs text-ink-muted">
+          tanpa akun · nama & email boleh kosong · tampil setelah disetujui penulis
+        </p>
       </div>
 
       {comments === null ? (
         <p className="font-mono text-xs text-ink-muted">Memuat komentar…</p>
       ) : comments.length === 0 ? (
-        <p className="font-serif text-[15px] italic text-ink-muted">Belum ada komentar di part ini. Jadi yang pertama?</p>
+        <p className="font-serif text-[15px] italic text-ink-muted">
+          Belum ada komentar di part ini. Jadi yang pertama?
+        </p>
       ) : (
         <ul className="flex flex-col gap-3">
           {comments.map((comment) => (
             <li key={comment.id} className="border border-ink/40 bg-paper-beige/70 px-4 py-3">
-              <p className="flex items-baseline justify-between gap-3">
-                <span className="font-mono text-xs font-medium">
-                  {comment.display_name}
-                  <span className="ml-2 border border-ink/30 bg-sage/25 px-1.5 py-0.5 text-[10px] font-normal text-ink-muted">
+              <div className="flex items-start justify-between gap-3">
+                <span className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-xs font-medium">
+                  <span className="break-all">{comment.display_name}</span>
+                  {comment.badge_label && (
+                    <span className="border border-ink bg-sage/40 px-1.5 py-0.5 text-[10px] font-semibold text-ink">
+                      ★ {comment.badge_label}
+                    </span>
+                  )}
+                  <span className="border border-ink/30 bg-sage/25 px-1.5 py-0.5 text-[10px] font-normal text-ink-muted">
                     {formatReaderSejak(comment.reader_since)}
                   </span>
                 </span>
-                <span className="shrink-0 font-mono text-[11px] text-ink-muted">{formatTanggal(comment.created_at)}</span>
-              </p>
+                <span className="shrink-0 font-mono text-[11px] text-ink-muted">
+                  {formatTanggal(comment.created_at)}
+                </span>
+              </div>
               <p className="mt-1.5 whitespace-pre-wrap text-sm leading-relaxed text-ink/90">{comment.body}</p>
             </li>
           ))}
         </ul>
       )}
 
-      <form onSubmit={handleSubmit} className="index-card-shadow flex flex-col gap-3 border border-ink bg-paper-beige px-4 py-4">
+      <form
+        onSubmit={handleSubmit}
+        className="index-card-shadow flex flex-col gap-3 border border-ink bg-paper-beige px-4 py-4"
+      >
         <div>
-          <label htmlFor="komentar-nama" className="mb-1 block font-mono text-xs font-medium uppercase tracking-wide text-ink-muted">
+          <label
+            htmlFor="komentar-nama"
+            className="mb-1 block font-mono text-xs font-medium uppercase tracking-wide text-ink-muted"
+          >
             Nama (boleh kosong)
           </label>
           <input
@@ -118,7 +138,10 @@ export default function Comments({ partNumber }) {
           />
         </div>
         <div>
-          <label htmlFor="komentar-email" className="mb-1 block font-mono text-xs font-medium uppercase tracking-wide text-ink-muted">
+          <label
+            htmlFor="komentar-email"
+            className="mb-1 block font-mono text-xs font-medium uppercase tracking-wide text-ink-muted"
+          >
             Email (boleh kosong)
           </label>
           <input
@@ -136,7 +159,10 @@ export default function Comments({ partNumber }) {
           </p>
         </div>
         <div>
-          <label htmlFor="komentar-isi" className="mb-1 block font-mono text-xs font-medium uppercase tracking-wide text-ink-muted">
+          <label
+            htmlFor="komentar-isi"
+            className="mb-1 block font-mono text-xs font-medium uppercase tracking-wide text-ink-muted"
+          >
             Komentar
           </label>
           <textarea
